@@ -10,8 +10,6 @@ final class Updater: NSObject, SPUUserDriver {
     /// The version of a downloaded update waiting for the user to restart into it.
     private(set) var ready: String?
     private(set) var checking = false
-    /// The result of a check the user asked for, until the menu has shown it.
-    private(set) var status: String?
     @ObservationIgnored private var install: ((SPUUserUpdateChoice) -> Void)?
     @ObservationIgnored private var version: String?
     @ObservationIgnored private var updater: SPUUpdater!
@@ -19,17 +17,12 @@ final class Updater: NSObject, SPUUserDriver {
     override init() {
         super.init()
         updater = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: self, delegate: nil)
-        do { try updater.start() } catch { status = error.localizedDescription }
+        try? updater.start()
     }
 
-    func checkForUpdates() {
-        status = nil
-        updater.checkForUpdates()
-    }
+    func checkForUpdates() { updater.checkForUpdates() }
 
     func restartToUpdate() { install?(.install) }
-
-    func clearStatus() { status = nil }
 
     // MARK: SPUUserDriver
 
@@ -62,13 +55,11 @@ final class Updater: NSObject, SPUUserDriver {
 
     func showUpdateNotFoundWithError(_ error: any Error, acknowledgement: @escaping () -> Void) {
         checking = false
-        status = "Doppelganger is up to date."
         acknowledgement()
     }
 
     func showUpdaterError(_ error: any Error, acknowledgement: @escaping () -> Void) {
         checking = false
-        status = error.localizedDescription
         acknowledgement()
     }
 

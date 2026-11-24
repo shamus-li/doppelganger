@@ -45,8 +45,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         guard menu == self.menu else { return }
         isOpen = false
         monitor.panelOpen = false
-        // A check's result shows once, the next time the menu opens after the check.
-        updater.clearStatus()
     }
 
     // MARK: Rendering
@@ -155,7 +153,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
                                  action: { [updater] in updater.restartToUpdate() }))
         } else {
             entries.append(Entry(id: "updates", title: updater.checking ? "Checking for Updates…" : "Check for Updates",
-                                 subtitle: updater.status, enabled: !updater.checking,
+                                 enabled: !updater.checking,
                                  action: { [updater] in updater.checkForUpdates() }))
         }
         entries.append(Entry(id: "about", title: "About Doppelganger", action: {
