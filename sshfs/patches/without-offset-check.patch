@@ -1,0 +1,40 @@
+diff --git a/cache.c b/cache.c
+--- a/cache.c
++++ b/cache.c
+@@ -8,7 +8,6 @@
+ 
+ #include "cache.h"
+ #include <stdio.h>
+-#include <assert.h>
+ #include <stdlib.h>
+ #include <string.h>
+ #include <errno.h>
+@@ -475,8 +474,6 @@ static int cache_readdir(const char *path, void *buf, 
+ 	struct node *node;
+ 	struct cache_dirent **cdent;
+ 
+-	assert(offset == 0);
+-
+ 	pthread_mutex_lock(&cache.lock);
+ 	node = cache_lookup(path);
+ 	if (node != NULL && node->dir != NULL) {
+diff --git a/sshfs.c b/sshfs.c
+--- a/sshfs.c
++++ b/sshfs.c
+@@ -2877,12 +2877,15 @@ static int sshfs_readdir(const char *path, void *dbuf,
+ 			 off_t offset, struct fuse_file_info *fi,
+ 			 enum fuse_readdir_flags flags)
+ {
++	/* The whole directory is always listed, and libfuse picks out the part
++	   from the offset on. The offset isn't 0 when a program seeks before
++	   reading, or goes on after a listing failed. */
++	(void) offset;
+ 	(void) flags;
+ 	int err = LOST;
+ 	int tries;
+ 	struct dir_handle *handle;
+ 
+-	assert(offset == 0);
+ 	handle = (struct dir_handle*) fi->fh;
+ 
+ 	for (tries = 0; err == LOST && tries < MAX_TRIES; tries++) {
