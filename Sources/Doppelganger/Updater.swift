@@ -3,7 +3,8 @@ import Observation
 import Sparkle
 
 /// Checks the GitHub releases for a newer build (Sparkle, with the feed and key in Info.plist), downloads
-/// it in the background, and offers it in the status menu instead of in Sparkle's windows.
+/// it in the background, and offers it in the status menu instead of in Sparkle's windows. An update found
+/// by a check the user asked for is installed right away.
 @MainActor
 @Observable
 final class Updater: NSObject, SPUUserDriver {
@@ -12,6 +13,8 @@ final class Updater: NSObject, SPUUserDriver {
     private(set) var checking = false
     @ObservationIgnored private var install: ((SPUUserUpdateChoice) -> Void)?
     @ObservationIgnored private var version: String?
+    /// The user asked for the update being downloaded.
+    @ObservationIgnored private var userInitiated = false
     @ObservationIgnored private var updater: SPUUpdater!
 
     override init() {
@@ -32,18 +35,24 @@ final class Updater: NSObject, SPUUserDriver {
 
     func showUserInitiatedUpdateCheck(cancellation: @escaping () -> Void) { checking = true }
 
-    /// Downloads a new update right away; one downloaded earlier waits for the user.
+    /// Downloads a new update right away; one downloaded earlier waits for the user, unless they asked for it now.
     func showUpdateFound(with appcastItem: SUAppcastItem, state: SPUUserUpdateState, reply: @escaping (SPUUserUpdateChoice) -> Void) {
         checking = false
         version = appcastItem.displayVersionString
-        if state.stage == .notDownloaded {
+        userInitiated = state.userInitiated
+        if state.stage == .notDownloaded || userInitiated {
             reply(.install)
         } else {
             offer(reply)
         }
     }
 
-    func showReady(toInstallAndRelaunch reply: @escaping (SPUUserUpdateChoice) -> Void) { offer(reply) }
+    func showReady(toInstallAndRelaunch reply: @escaping (SPUUserUpdateChoice) -> Void) {
+        if userInitiated { reply(.install) } else { offer(reply) }
+    }
+
+    /// Check for Updates was chosen while an update found in the background downloads.
+    func showUpdateInFocus() { userInitiated = true }
 
     private func offer(_ reply: @escaping (SPUUserUpdateChoice) -> Void) {
         install = reply
