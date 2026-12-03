@@ -70,9 +70,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private func render() {
         let state = monitor.overallState
         statusItem.button?.image = state.icon
-        // Setting a tooltip, even to the same text, resets it, and one reset while showing stays on screen.
-        let toolTip = "Doppelganger, \(state.title)"
-        if statusItem.button?.toolTip != toolTip { statusItem.button?.toolTip = toolTip }
         statusItem.button?.appearsDisabled = state == .stopped
         actions = [:]
         apply(entries(), to: menu)
