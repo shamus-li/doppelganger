@@ -63,13 +63,16 @@ private let autoMaster = """
     #expect(mount("/home/alex").hasPlainPath)
 }
 
-// Lines ssh wrote to the logs when the server stopped answering.
-@Test func sshTimeoutsAreConnectionLoss() {
+// Lines ssh wrote to the logs when the connection dropped.
+@Test func connectionDropsAreConnectionLoss() {
     for line in [
         "Read from remote host 100.105.146.41: Operation timed out",
         "Connection to 100.105.146.41 port 22 timed out",
         "Connection timed out during banner exchange",
         "ssh_dispatch_run_fatal: Connection to 100.105.146.41 port 22: Operation timed out",
+        "Read from remote host 100.105.146.41: Can't assign requested address",
+        "ssh_dispatch_run_fatal: Connection to 100.105.146.41 port 22: No route to host",
+        "Connection reset by 100.105.146.41 port 22",
     ] {
         #expect(MountSupervisor.isConnectionLoss(Substring(line)), "\(line)")
     }

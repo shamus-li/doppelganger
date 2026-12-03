@@ -457,7 +457,7 @@ final class MountSupervisor {
                         "client_loop: "]
         // ssh's timeouts read "Read from remote host …: Operation timed out", "Connection to … port 22
         // timed out", "Connection timed out during banner exchange" and so on.
-        let phrases = ["timed out", "Connection reset by peer", "Broken pipe"]
+        let phrases = ["timed out", "Connection reset by ", "Broken pipe", "Can't assign requested address", "No route to host"]
         return prefixes.contains { line.hasPrefix($0) } || phrases.contains { line.contains($0) }
     }
 
