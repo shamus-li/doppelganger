@@ -224,6 +224,8 @@ final class MountSupervisor {
             running.terminate()
         }
         try? FileManager.default.removeItem(atPath: config.sshfsRecord)
+        // Its errors are already in the log; the first step() would copy them all again.
+        try? FileManager.default.removeItem(atPath: config.sshfsErrors)
         clearMountPoint()
     }
 
